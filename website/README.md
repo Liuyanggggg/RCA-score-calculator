@@ -8,6 +8,7 @@ A complete, browser-local implementation of **Response-Consistency-Across-endpoi
 - Manual effect/LCI/UCI entry and real `.xlsx` import.
 - Point-estimate and 95% interval-exclusion coding, calculated independently.
 - Raw and standardized `RCA_lite`, `RCA_cob`, and `RCA_scob`; `k`, `M`, eligibility, exact-tie ranks, and side-by-side coding/rank comparison.
+- Interactive publication-ready visualizations: standardized score profile plots (`cob*`, `scob*`, `lite*`), multi-outcome direction matrix heatmaps (`PE`, `95% CI`, or `PE | CI` split), and coding-rule rank-sensitivity slope charts, with one-click SVG and high-DPI PNG export.
 - Per-intervention audit: coding reason for every endpoint, every endpoint-pair contribution, weight denominators, standardization factors, and ranking rule.
 - Ten published example networks from revised Supporting Information S3 (117 regimens total), selectable in the Data tab.
 - Named browser saves with load/delete; complete JSON save/reload; results-and-audit Excel export; blank Excel template.
@@ -79,13 +80,13 @@ Unknown IDs and duplicate intervention/endpoint effect rows are errors. An omitt
 
 ## Reproducible exports
 
-### JSON
-
-Contains the complete raw input strings, endpoint/intervention order, all parameters, application/engine/schema versions, canonicalization rule, and SHA-256 digest. Object keys are recursively sorted before hashing; array order is preserved. Reloading the JSON recomputes both rule sets rather than restoring potentially stale results.
-
 ### Excel
 
 Contains 11 worksheets: metadata, endpoints, interventions, raw effects, point results, interval results, both direction matrices, coding audit, pair audit, and rules/versions. Numeric results are exported at JavaScript double precision; display rounding in the interface does not alter calculations. The same input produces deterministic workbook bytes because archive timestamps are fixed.
+
+### JSON
+
+Contains the complete raw input strings, endpoint/intervention order, all parameters, application/engine/schema versions, canonicalization rule, and SHA-256 digest. Object keys are recursively sorted before hashing; array order is preserved. Reloading the JSON recomputes both rule sets rather than restoring potentially stale results.
 
 Ready-to-share examples are delivered in both `public/examples/` and `dist/examples/`:
 
