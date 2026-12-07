@@ -1,121 +1,81 @@
 # RCA Score Calculator
 
-Response-Consistency-Across-endpoints (RCA) scoring tools for network meta-analysis (NMA), including macro-free Excel workbooks and a local-first browser calculator with interactive visualizations.
+Tools for **Response-Consistency-Across-endpoints (RCA)** screening in network meta-analysis (NMA), including macro-free Excel workbooks and a local-first web calculator.
 
-## Online calculator
+**Online Calculator:** [**https://liuyanggggg.github.io/RCA-score-calculator/**](https://liuyanggggg.github.io/RCA-score-calculator/) · [Web Guide](website/README.md) · [Validation Report](website/TEST_REPORT.md)
 
-**[Open the RCA Score Calculator website](https://liuyanggggg.github.io/RCA-score-calculator/)**
+![RCA Score Calculator — Visual Screening Summary](docs/screenshots/01-visualize-overview.png)
 
-[Website source and documentation](website/) · [Production build](website/dist/) · [Run and deployment guide](website/README.md)
+<details>
+<summary><strong>More interface views (Data input, Direction matrix &amp; Sensitivity slope chart)</strong></summary>
 
-![RCA Score Calculator — Visual screening summary](docs/screenshots/01-visualize-overview.png)
+<p><strong>Effect data &amp; 10 built-in published NMA examples</strong></p>
+<p><img src="docs/screenshots/04-data-and-examples.png" alt="Effect data and examples" width="100%" /></p>
 
-### Interface highlights
+<p><strong>Side-by-side endpoint direction matrix (Point estimate vs. 95% CI)</strong></p>
+<p><img src="docs/screenshots/02-direction-matrix.png" alt="Direction matrix" width="100%" /></p>
 
-| Multi-outcome direction matrix (`PE \| 95% CI`) | Coding-rule sensitivity slope chart |
-| --- | --- |
-| ![Direction matrix](docs/screenshots/02-direction-matrix.png) | ![Sensitivity slope chart](docs/screenshots/03-sensitivity-slope.png) |
-| **Effect data & 10 published NMA examples** | **Excel-first reproducible export & SHA-256 digest** |
-| ![Effect data and examples](docs/screenshots/04-data-and-examples.png) | ![Save and export](docs/screenshots/05-save-and-export.png) |
+<p><strong>Coding-rule rank sensitivity slope chart</strong></p>
+<p><img src="docs/screenshots/03-sensitivity-slope.png" alt="Sensitivity slope chart" width="100%" /></p>
 
-## Method overview
+</details>
 
-<p align="center">
-  <img src="overview.png" width="420" alt="Multi-Outcome NMA Screening — Response-consistency-across-endpoints (RCA)" />
-</p>
+## Method Summary
 
-Each observed intervention–endpoint comparison relative to a common comparator is coded as:
+Each observed treatment–endpoint effect versus a common comparator is coded as `+1` (favorable), `0` (neutral or uncertain), or `−1` (unfavorable). Unreported endpoints remain blank (`NA`) and are never coded as `0`.
 
-| Code | Meaning |
-|------|---------|
-| `+1` | favorable |
-| `0` | neutral or uncertain; missing endpoints remain blank (`NA`) and are never coded as `0` |
-| `−1` | unfavorable |
+For eligible interventions (`k ≥ m ≥ 2` observed endpoints), three bounded scores are calculated over observed endpoints and standardized (`*`) to the full defined endpoint set:
 
-Three bounded scores summarize each eligible intervention (`k ≥ m ≥ 2`):
+| Score | Formula (unweighted) | Role in screening |
+| :--- | :--- | :--- |
+| `RCA_cob*` | `(N++ − N−−) × C(n,2) / M_t` | **Primary sort key** — balances concordant favorable (`++`) vs. unfavorable (`−−`) endpoint pairs |
+| `RCA_scob*` | `(RCA_cob − N+/− − N0/−) × C(n,2) / M_t` | **First tie-breaker** — penalizes discordant (`+/−`) and neutral–unfavorable (`0/−`) trade-off pairs |
+| `RCA_lite*` | `(Σ d_i) × n / k_t` | **Second tie-breaker** — summarizes net directional sign across endpoints |
 
-| Score | Definition |
-|-------|------------|
-| `RCA_lite` | directional net score: weighted or unweighted sum of directions |
-| `RCA_cob` | concordance balance: favorable concordant pairs (`++`) minus unfavorable concordant pairs (`−−`) |
-| `RCA_scob` | strict concordance: `RCA_cob` minus discordant (`+/−`) and neutral-unfavorable (`0/−`) pairs |
+Interventions are sorted descending by `RCA_cob*` → `RCA_scob*` → `RCA_lite*`, retaining exact ties.
 
-Raw scores use observed endpoints only and are standardized (`RCA_lite*`, `RCA_cob*`, `RCA_scob*`) to the full defined endpoint or pair-weight scale. Eligible regimens are ordered descending by `RCA_cob*`, then `RCA_scob*`, then `RCA_lite*`. Exact ties share a competition rank.
+## Repository Contents
 
-## What is included
+| Path | Description |
+| :--- | :--- |
+| [`RCA_tool_Effect.xlsx`](RCA_tool_Effect.xlsx) | Macro-free Excel calculator using **point-estimate** coding relative to the statistical null |
+| [`RCA_tool_95CI.xlsx`](RCA_tool_95CI.xlsx) | Macro-free Excel calculator using **95% interval-exclusion** coding (intervals crossing or touching the null are coded `0`) |
+| [`Supporting_Information_S3_v2_10NMAs.xlsx`](Supporting_Information_S3_v2_10NMAs.xlsx) | Empirical dataset, scores, ranks, and sensitivity analyses across **10 published oncology NMAs** (117 regimens) |
+| [`website/`](website/) | Local-first React + TypeScript web calculator (setup, Excel/JSON I/O, rule comparison, SVG/PNG visualization, pairwise audit) |
 
-- **`RCA_tool_Effect.xlsx`** — point-estimate coding relative to the statistical null.
-- **`RCA_tool_95CI.xlsx`** — 95% interval-exclusion coding; an interval including or touching the null is coded `0`.
-- **`Supporting_Information_S3_v2_10NMAs.xlsx`** — published application data, scores, ranks and sensitivity analyses across 10 oncology NMAs (117 regimens).
-- **`website/`** — complete source, locked dependencies, automated tests and production build of the browser calculator.
+## Quick Start
 
-## Browser calculator
+### 1. Browser Calculator
 
-The website runs entirely in the browser without accounts, tracking, or server uploads:
+Open [**https://liuyanggggg.github.io/RCA-score-calculator/**](https://liuyanggggg.github.io/RCA-score-calculator/) in any modern browser. All calculations run locally on your device without uploads or accounts.
 
-- **Setup & Data:** configure 2–20 endpoints and up to 50 interventions, import `.xlsx` workbooks, or load any of the 10 published NMA networks from Supporting Information S3.
-- **Results & Compare:** inspect raw and standardized scores under both coding rules side by side.
-- **Visualize:** generate publication-ready standardized score profile plots, multi-outcome direction matrix heatmaps (`PE`, `95% CI`, or `PE | CI` split), and rank-sensitivity slope charts, with one-click **SVG** and **PNG** export.
-- **Audit:** trace every endpoint code, pairwise contribution, weight denominator, and standardization factor for any regimen.
-- **Save & export:** export 11-sheet results-and-audit **Excel (`.xlsx`)** workbooks, save/reload complete **JSON (`.rca.json`)** packages with canonical SHA-256 digests, or store analyses locally in the browser.
-
-### Run from source
-
-```bash
-cd website
-npm ci
-npm run dev
-```
-
-### Serve the delivered production build
+To serve the prebuilt static site locally:
 
 ```bash
 cd website
 python3 -m http.server 8080 --directory dist
 ```
 
-Open `http://127.0.0.1:8080`. The `website/dist/` directory can also be published directly on any static web host.
+Then visit `http://127.0.0.1:8080` (or run `npm ci && npm run dev` inside `website/` for local development).
 
-A GitHub Pages workflow is included at `.github/workflows/deploy.yml`. To use it, enable **GitHub Pages → Build and deployment → GitHub Actions** in the repository settings. The workflow builds and deploys `website/dist/` after pushes to `main`.
+### 2. Excel Workbooks
 
-See [website/README.md](website/README.md) for full import formats, reproducibility, testing and deployment instructions.
+1. **`1-Setup`** — specify the common comparator, minimum observed endpoints `m` (default `2`), endpoint directions/nulls (up to 20), and interventions (up to 50).
+2. **`2-Input_NMA_Data`** — enter published effect estimates and 95% intervals; leave missing endpoints blank (`0` is treated as an observed numeric value, not missing).
+3. **`3-Direction_Matrix`** & **`4-RCA_Results`** — inspect automatic `+1 / 0 / −1` codes, raw and standardized scores, eligibility status, and screening ranks.
 
-## Excel quick start
+Optional non-negative endpoint weights (`w_i ≥ 0`) can be enabled in Setup (`Apply weights? = Yes`; blank weights default to `1`; negative or non-numeric weights block scoring).
 
-No macros are required.
+## Scope & Limitations
 
-1. **`1-Setup`** — define the comparator, minimum observed endpoints `m` (default 2), up to 20 endpoints and up to 50 interventions.
-2. **`2-Input_NMA_Data`** — enter the effect estimate and 95% interval for every available intervention–endpoint pair. Leave missing data blank.
-3. **`3-Direction_Matrix`** — review the automatic `+1 / 0 / −1` coding.
-4. **`4-RCA_Results`** — read `k_t`, `M_t`, raw and standardized scores, eligibility status and ranks.
-
-Numeric zero is observed, not missing. Point estimates equal to the null are coded `0`. Interval limits must satisfy `LCI <= effect <= UCI`; nonzero directions require strict exclusion of the null. Coverage below `m`, invalid inputs and non-positive observed weight denominators block scores and ranks.
-
-## Optional weights
-
-Set **Apply weights?** to **Yes** only when author-specified endpoint weights are intended. Blank weights equal `1`. Weighted `RCA_lite` uses `w_i * d_i`; pairwise scores use `w_i * w_j`. Standardization uses total/observed weight denominators.
-
-**Negative or non-numeric weights are invalid**, including when weighting is switched off, matching the latest revised manuscript and workbook validation.
-
-## Verification
-
-The website calculation engine is independent of the interface. Automated checks cover missing versus numeric zero, null-touching intervals, invalid and incomplete intervals, insufficient coverage, weights, standardization, exact ties, interactive visualization exports, and workbook/JSON round-trips.
-
-Regression checks cover all 10 published networks, 117 regimens, 434 raw endpoint cells, both coding rules and 230 eligible published ranks. See [website/TEST_REPORT.md](website/TEST_REPORT.md) and [website/RULES_AND_CONFLICTS.md](website/RULES_AND_CONFLICTS.md) for details.
-
-## Limitations
-
-- RCA discards effect-size magnitude and interval width.
-- Results depend on prespecified coding and coverage rules.
-- Standardization cannot restore missing evidence.
-- The calculators implement statistical-null coding, not separate clinical thresholds.
-- RCA is a transparent screening summary, not a definitive benefit–risk assessment or patient-level treatment recommendation.
+- **Screening summary only:** RCA is a transparent first-line screening aid, not a definitive benefit–risk utility or patient-level treatment recommendation.
+- **Information loss:** Reducing effects to `+1 / 0 / −1` discards effect magnitude, interval width, and cross-outcome correlation.
+- **Rule & coverage dependence:** Orders depend on the prespecified comparator, coding rule (report both point-estimate and 95% CI variants), and missing-data patterns; standardization cannot restore missing evidence.
+- **Regression verification:** Both the Excel workbooks and web engine pass 32 unit/I/O checks and full regression verification across all 10 published NMA networks (434 endpoint cells, 230 eligible ranks; see [`website/TEST_REPORT.md`](website/TEST_REPORT.md)).
 
 ## Citation
 
-> Liu Y, Song Y, Du Y, Qin C, Xu T. Response-consistency-across-endpoints (RCA) scores: a parsimonious screening summary for multi-outcome comparisons in network meta-analysis. *Medicine Advances* (in press, 2026).
-
-If you use the tools, please also cite this repository and its release version.
+> Liu Y, Song Y, Du Y, Qin C, Xu T. Response-consistency-across-endpoints (RCA) scores: a parsimonious screening summary for multi-outcome comparisons in network meta-analysis. *Medicine Advances* (2026).
 
 ## License
 
